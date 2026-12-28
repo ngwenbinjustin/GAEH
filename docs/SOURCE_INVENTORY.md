@@ -25,3 +25,8 @@ The files were transferred into a conventional `src/` package layout. The NSCC e
 - Full NSCC experiment configuration YAML / model-serving launcher.
 
 These are deliberately not reconstructed from descriptions. Add the authoritative files from the NSCC workspace when available, retaining their original commit/history or checksums.
+
+
+## Experiment data added in v0.2.0
+
+The `results/` directory contains a task-level transcription of the Qwen 3.7 27B Thinking HIGH 30-task comparison supplied by the project owner. It is not a reconstruction of missing raw Harbor logs. See `results/README.md` for the source, interpretation boundaries and limitations.

@@ -1,82 +1,71 @@
 # GAEH — Guided Agentic Execution Harness
 
-Modular source repository for the current Harbor-based terminal-agent implementation used in the ESP4901 NSCC / Terminal-Bench 2.1 work.
+[![Version](https://img.shields.io/badge/version-0.2.0-informational)](VERSION)
 
-The repository keeps three concerns separate:
+A modular research repository for the **Guided Agentic Execution Harness (GAEH)**, an agent-side execution scaffold for long-horizon terminal tasks. The current Harbor implementation uses Manager–Executor–Auditor (MEA) components and includes an NSCC ASPIRE 2A Apptainer adaptation.
 
-1. **Vanilla baseline** — `VanillaTerminalAgent`, using the shared executor loop without MEA planning, memory, skills, or auditing.
-2. **GAEH augmentation (implemented with MEA-named classes in the source)** — `MEATerminalAgent`, adding Manager planning, local memory, terminal hygiene skills, Auditor checks, and bounded repair.
-3. **NSCC runtime adaptation** — `NSCCSingularityEnvironment` and the container bootstrap script for the root-mapped Apptainer environment.
+> **Research status:** This repository contains the recovered implementation modules and a descriptive record of the latest 30-task Qwen 3.7 27B comparison. It is a research artifact, not a production-hardened autonomous execution platform.
 
-> **Provenance note:** The core Python modules were recovered from the latest saved source files dated 28 Dec 2026. The package layout, documentation, metadata, and small utility tests were assembled for this repository. The old standalone GEA8/GEA9 scripts, PBS launchers, benchmark summarizers, and the previously reported `tests/test_mea_tb.py` were not present as complete source files in the accessible project files and are therefore not fabricated here.
+## Latest experimental snapshot
+
+| Metric | Vanilla | GAEH | Change |
+|---|---:|---:|---:|
+| Successful tasks | 18/30 | 20/30 | **+2 tasks** |
+| Success rate | 60.0% | 66.7% | **+6.7 percentage points** |
+| Aggregate tokens | 8.78M | 8.10M | **-7.8%** |
+| Task-level token direction | — | 15 reduced / 15 increased | Mixed |
+
+The run used Qwen 3.7 27B with Thinking HIGH. The source figure notes a 2.5x multiplier for slower token generation. The table labels five task transitions as `PASS (WIN)` and two as `FAIL (REGRESS)`, while the figure headline states four wins and two regressions. This source inconsistency is documented in the results record; the row-level pass totals still reproduce 18/30 and 20/30. See [the complete results record](results/README.md), [CSV](results/qwen-3.7-27b-thinking-high-30-tasks.csv), and [reporting protocol](docs/EXPERIMENTAL_METHOD_AND_REPORTING.md).
+
+**Interpretation:** the result is a descriptive, single reported comparison. It does not establish statistical significance or prove that every GAEH component contributed positively. In particular, two regressions involved false-positive Auditor acceptance, and several short tasks incurred Manager/Auditor overhead.
+
+## What is in this repository
+
+- **Vanilla baseline:** `VanillaTerminalAgent`, sharing the executor loop without MEA planning, memory, skills or auditing.
+- **GAEH/MEA agent:** `MEATerminalAgent`, adding Manager planning, local memory, terminal hygiene skills, Auditor checks and bounded repair.
+- **NSCC adaptation:** `NSCCSingularityEnvironment` and the Apptainer bootstrap script for the root-mapped NSCC runtime.
+- **Experiment record:** task-level results, aggregate summary, source figure and reporting caveats.
 
 ## Repository layout
 
 ```text
-src/gae_harness/
-  __init__.py
-  agent.py              # Vanilla and MEA/GAEH agent loop
-  components.py         # Manager, Auditor, LocalMemory, SkillBank
-  config.py             # model profiles and runtime options
-  llm_client.py         # OpenAI-compatible async local-model client
-  nscc_env.py           # NSCC Apptainer environment adaptation
-  nscc_bootstrap.sh     # container bootstrap
-
-tests/
-  test_source_integrity.py # syntax and expected-component integrity checks
-
-config/
-  nscc.example.env      # deployment variable reference
-
-docs/
-  ARCHITECTURE.md
-  NSCC_SETUP.md
-  SOURCE_INVENTORY.md
-scripts/pbs/
-  README.md             # PBS launcher source is not yet reconstructed
+src/gae_harness/       Agent implementation and NSCC adapter
+config/                Example runtime configuration
+scripts/pbs/           PBS deployment notes (authoritative launchers not yet recovered)
+tests/                 Source integrity checks
+docs/                  Architecture, NSCC setup, provenance and reporting protocol
+results/               Versioned experiment summaries and task-level CSV
 ```
 
-## Important implementation facts
+## Source provenance and limitations
 
-- Model responses are expected as JSON with `thought`, `command`, and `done`; a compatibility path also parses `cmd` strings/lists.
-- The Manager emits 2–6 milestones.
-- Auditor check proposals are restricted in the prompt to non-destructive, read-only commands.
-- The default configuration permits up to 2 repair attempts and uses a stagnation threshold of 5.
-- Conversation history is compacted while pinning the task, initial workspace probe, plan, and memory.
-- LLM calls record prompt/completion token counts, latency, and a bounded raw-response excerpt in the per-trial trajectory.
+The core Python modules were recovered from saved source files dated 28 Dec 2026 and placed in a conventional `src/` package layout. Some files were normalized for packaging. The original standalone GEA8/GEA9 scripts, authoritative PBS launchers, full benchmark summarizers, original `tests/test_mea_tb.py`, and complete raw Harbor trial artifacts were not available when this repository snapshot was assembled. They are not fabricated here. See [source inventory](docs/SOURCE_INVENTORY.md).
 
-## Requirements and environment
+The results CSV is transcribed from the user-provided summary figure. It is not raw benchmark telemetry. The original figure is retained for traceability.
 
-The code is a Harbor agent extension, not a standalone shell application. Install it into the same Python environment as the compatible Harbor / Terminal-Bench version used for the experiment. `requirements.txt` contains the direct Python dependencies used by these modules; it does not pin the Harbor checkout or the full benchmark runtime because those exact versions must match the NSCC experiment environment.
+## Installation
+
+This is a Harbor agent extension, not a standalone shell agent. Use the same compatible Harbor/Terminal-Bench environment as the experiment. The repository does not pin the complete Harbor checkout because the exact experiment environment must be recovered and pinned before reproducible reruns.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-# Install the project-compatible Harbor / Terminal-Bench package or checkout.
 python -m pip install -e .
-pytest -q  # source-integrity checks; Harbor runtime tests require the NSCC environment
+pytest -q
 ```
 
-## Registration
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Harbor runtime tests require the compatible Harbor environment and are not replaced by the lightweight source-integrity tests.
 
-Register the agent classes using the entry-point mechanism supported by the installed Harbor version. The exact YAML schema varies by Harbor release; use the known-good experiment configuration from the NSCC workspace rather than assuming a generic schema.
+## Reproducibility and safety
 
-## NSCC notes
+- Record the Git commit SHA and complete run configuration for every experiment.
+- Keep model weights, SIF images, private logs, task artifacts, credentials and API keys out of Git.
+- Run benchmark tasks only in the intended isolated containers with institution-approved resource and network restrictions.
+- Generated terminal commands execute inside the configured task environment. The model-based Auditor is not a security boundary.
+- Keep baseline and GAEH arms aligned on model, prompt budget, container image, task timeout and evaluation conditions.
+- Do not use aggregate token count as a proxy for wall-clock efficiency when token-generation speed differs.
 
-Read [NSCC setup](docs/NSCC_SETUP.md) before running. The environment adapter contains a historical read-only bind mount for `/home/users/nus/e1121384/scratch/GEA_TB`; change that path for a different account/workspace. Do not commit model weights, SIF images, private logs, task artifacts, API keys, or raw experiment outputs.
+## Development workflow
 
-## Safety and reproducibility
-
-Run benchmark tasks only in the intended isolated Harbor containers and with the institution-approved resource/network restrictions. Generated terminal commands execute inside the configured task environment; the Auditor is a model-based verification layer, not a security boundary. Keep the baseline and augmented arms on the same model, prompt budget, container image, task timeout, and evaluation conditions.
-
-## GitHub publishing
-
-This is a local Git-ready repository. No remote repository was created and nothing was pushed. Create an empty private GitHub repository, then run:
-
-```bash
-git remote add origin https://github.com/<YOUR_ACCOUNT>/<REPO>.git
-git push -u origin main
-```
-
-Review `git status` and the ignore rules before the first push.
+Use feature branches for implementation changes and keep `main` as the reviewed research baseline. Tag experiment snapshots only after checking the source, configuration, result provenance and working tree. See [CHANGELOG](CHANGELOG.md).
