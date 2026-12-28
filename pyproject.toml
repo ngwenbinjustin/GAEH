@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gae-harness"
+version = "0.1.0"
+description = "Guided Agentic Execution Harness components for Harbor/Terminal-Bench on NSCC"
+requires-python = ">=3.10"
+dependencies = ["openai>=1.40", "httpx>=0.27", "pydantic>=2", "psutil>=5"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+"gae_harness" = ["nscc_bootstrap.sh"]
