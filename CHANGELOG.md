@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-29
+
+- Added the Gemma 4 26B A4B Thinking HIGH 30-task comparison, including task-level CSV, aggregate JSON and original source figure.
+- Added a cross-model summary that keeps Qwen and Gemma runs separate and explicitly warns against pooling them.
+- Updated README and results documentation to compare task success, aggregate tokens and turns.
+- Recorded Gemma's four recoveries, two regressions, timeout case and substantial token/turn increase.
+- Preserved the Qwen source-figure win-count discrepancy as a separate data-quality note.
+
 ## 0.2.0 — 2026-12-28
 
 - Added the latest Qwen 3.7 27B Thinking HIGH 30-task comparison.

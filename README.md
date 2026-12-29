@@ -1,12 +1,12 @@
 # GAEH — Guided Agentic Execution Harness
 
-[![Version](https://img.shields.io/badge/version-0.2.0-informational)](VERSION)
+[![Version](https://img.shields.io/badge/version-0.3.0-informational)](VERSION)
 
 A modular research repository for the **Guided Agentic Execution Harness (GAEH)**, an agent-side execution scaffold for long-horizon terminal tasks. The current Harbor implementation uses Manager–Executor–Auditor (MEA) components and includes an NSCC ASPIRE 2A Apptainer adaptation.
 
-> **Research status:** This repository contains the recovered implementation modules and a descriptive record of the latest 30-task Qwen 3.7 27B comparison. It is a research artifact, not a production-hardened autonomous execution platform.
+> **Research status:** This repository contains the recovered implementation modules and a descriptive records of 30-task Qwen 3.7 27B and Gemma 4 26B A4B comparisons. It is a research artifact, not a production-hardened autonomous execution platform.
 
-## Latest experimental snapshot
+## Experimental snapshots
 
 | Metric | Vanilla | GAEH | Change |
 |---|---:|---:|---:|
@@ -14,6 +14,17 @@ A modular research repository for the **Guided Agentic Execution Harness (GAEH)*
 | Success rate | 60.0% | 66.7% | **+6.7 percentage points** |
 | Aggregate tokens | 8.78M | 8.10M | **-7.8%** |
 | Task-level token direction | — | 15 reduced / 15 increased | Mixed |
+
+### Gemma 4 26B A4B (Thinking HIGH)
+
+| Metric | Vanilla | GAEH | Change |
+|---|---:|---:|---:|
+| Successful tasks | 6/30 | 8/30 | **+2 tasks** |
+| Success rate | 20.0% | 26.7% | **+6.7 percentage points** |
+| Aggregate tokens | 3.75M | 7.03M | **+87.4%** |
+| Aggregate turns | 349 | 579 | **+65.9%** |
+
+The Gemma run therefore shows a task-success improvement but a substantial token and turn increase. It records four recoveries and two regressions. This contrasts with the Qwen run's reported 7.8% aggregate token reduction. The two model runs are separate experiments and must not be pooled. See [cross-model results](results/README.md) and [Gemma task-level CSV](results/gemma-4-26b-a4b-thinking-high-30-tasks.csv).
 
 The run used Qwen 3.7 27B with Thinking HIGH. The source figure notes a 2.5x multiplier for slower token generation. The table labels five task transitions as `PASS (WIN)` and two as `FAIL (REGRESS)`, while the figure headline states four wins and two regressions. This source inconsistency is documented in the results record; the row-level pass totals still reproduce 18/30 and 20/30. See [the complete results record](results/README.md), [CSV](results/qwen-3.7-27b-thinking-high-30-tasks.csv), and [reporting protocol](docs/EXPERIMENTAL_METHOD_AND_REPORTING.md).
 
